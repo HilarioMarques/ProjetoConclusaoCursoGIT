@@ -1,4 +1,4 @@
-"""Sistema de Biblioteca - exemplo de Programação Orientada a Objetos em Python.
+"""Sistema de Biblioteca.
 
 Todo o comportamento do programa está em classes. Conceitos usados:
 abstração, encapsulamento, herança, polimorfismo e tratamento de exceções.
