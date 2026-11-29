@@ -1,4 +1,4 @@
-"""Sistema de Biblioteca.
+"""Sistema de Biblioteca - exemplo de Programação Orientada a Objetos em Python.
 
 Todo o comportamento do programa está em classes. Conceitos usados:
 abstração, encapsulamento, herança, polimorfismo e tratamento de exceções.
@@ -21,6 +21,10 @@ class NaoEncontradoError(BibliotecaError):
 
 class ItemIndisponivelError(BibliotecaError):
     """Item já está emprestado."""
+
+
+class CadastroDuplicadoError(BibliotecaError):
+    """Já existe item ou usuário com o mesmo código/matrícula."""
 
 
 class LimiteEmprestimosError(BibliotecaError):
@@ -228,10 +232,20 @@ class Biblioteca:
         self._emprestimos: list[Emprestimo] = []
 
     def cadastrar_item(self, item: Item) -> None:
+        if item.codigo in self._acervo:
+            raise CadastroDuplicadoError(f"Já existe um item com o código '{item.codigo}'.")
         self._acervo[item.codigo] = item
 
     def cadastrar_usuario(self, usuario: Usuario) -> None:
+        if usuario.matricula in self._usuarios:
+            raise CadastroDuplicadoError(f"Já existe um usuário com a matrícula '{usuario.matricula}'.")
         self._usuarios[usuario.matricula] = usuario
+
+    def itens(self) -> list[Item]:
+        return list(self._acervo.values())
+
+    def usuarios(self) -> list[Usuario]:
+        return list(self._usuarios.values())
 
     def _buscar_item(self, codigo: str) -> Item:
         if codigo not in self._acervo:
@@ -333,5 +347,155 @@ class Aplicacao:
             print(f"  {emprestimo}")
 
 
+# ---------------------------------------------------------------------------
+# Menu interativo
+# ---------------------------------------------------------------------------
+class Menu:
+    """Interface de terminal: o usuário escolhe as operações do sistema."""
+
+    def __init__(self):
+        self._biblioteca = Biblioteca("Biblioteca Central")
+        self._acoes = {
+            "1": ("Listar acervo", self._listar_acervo),
+            "2": ("Cadastrar item", self._cadastrar_item),
+            "3": ("Cadastrar usuário", self._cadastrar_usuario),
+            "4": ("Listar usuários", self._listar_usuarios),
+            "5": ("Emprestar item", self._emprestar),
+            "6": ("Devolver item", self._devolver),
+            "7": ("Empréstimos ativos", self._listar_emprestimos),
+            "8": ("Executar demonstração automática", self._demonstracao),
+        }
+        self._popular_dados()
+
+    # --- infraestrutura -----------------------------------------------------
+    def _popular_dados(self) -> None:
+        b = self._biblioteca
+        b.cadastrar_item(Livro("L001", "Clean Code", "Robert C. Martin"))
+        b.cadastrar_item(Livro("L002", "Introdução a Algoritmos", "Thomas Cormen"))
+        b.cadastrar_item(Revista("R001", "Superinteressante", 450))
+        b.cadastrar_item(DVD("D001", "Matrix", 136))
+        b.cadastrar_usuario(Aluno("2024001", "Ana"))
+        b.cadastrar_usuario(Professor("P001", "Carlos"))
+
+    def _exibir_menu(self) -> None:
+        print("\n--- MENU ---")
+        for chave, (descricao, _) in self._acoes.items():
+            print(f"{chave} - {descricao}")
+        print("0 - Sair")
+
+    @staticmethod
+    def _ler_texto(rotulo: str) -> str:
+        while True:
+            texto = input(f"{rotulo}: ").strip()
+            if texto:
+                return texto
+            print("Valor obrigatório.")
+
+    @classmethod
+    def _ler_inteiro(cls, rotulo: str) -> int:
+        while True:
+            try:
+                return int(cls._ler_texto(rotulo))
+            except ValueError:
+                print("Digite um número inteiro.")
+
+    @staticmethod
+    def _ler_data_opcional(rotulo: str) -> date | None:
+        while True:
+            texto = input(f"{rotulo} (AAAA-MM-DD, Enter = hoje): ").strip()
+            if not texto:
+                return None
+            try:
+                return date.fromisoformat(texto)
+            except ValueError:
+                print("Data inválida. Use o formato AAAA-MM-DD.")
+
+    # --- ações --------------------------------------------------------------
+    def _listar_acervo(self) -> None:
+        itens = self._biblioteca.itens()
+        if not itens:
+            print("Acervo vazio.")
+        for item in itens:
+            print(f"  {item}")
+
+    def _cadastrar_item(self) -> None:
+        tipo = self._ler_texto("Tipo (1-Livro, 2-Revista, 3-DVD)")
+        if tipo not in ("1", "2", "3"):
+            print("Tipo inválido.")
+            return
+        codigo = self._ler_texto("Código").upper()
+        titulo = self._ler_texto("Título")
+        if tipo == "1":
+            item = Livro(codigo, titulo, self._ler_texto("Autor"))
+        elif tipo == "2":
+            item = Revista(codigo, titulo, self._ler_inteiro("Edição"))
+        else:
+            item = DVD(codigo, titulo, self._ler_inteiro("Duração (min)"))
+        self._biblioteca.cadastrar_item(item)
+        print(f"Item cadastrado: {item}")
+
+    def _cadastrar_usuario(self) -> None:
+        tipo = self._ler_texto("Tipo (1-Aluno, 2-Professor)")
+        if tipo not in ("1", "2"):
+            print("Tipo inválido.")
+            return
+        matricula = self._ler_texto("Matrícula").upper()
+        nome = self._ler_texto("Nome")
+        usuario = Aluno(matricula, nome) if tipo == "1" else Professor(matricula, nome)
+        self._biblioteca.cadastrar_usuario(usuario)
+        print(f"Usuário cadastrado: {usuario}")
+
+    def _listar_usuarios(self) -> None:
+        usuarios = self._biblioteca.usuarios()
+        if not usuarios:
+            print("Nenhum usuário cadastrado.")
+        for usuario in usuarios:
+            ativos = len(usuario.emprestimos_ativos)
+            print(f"  {usuario} - {ativos}/{usuario.LIMITE_EMPRESTIMOS} empréstimos")
+
+    def _emprestar(self) -> None:
+        codigo = self._ler_texto("Código do item").upper()
+        matricula = self._ler_texto("Matrícula do usuário").upper()
+        emprestimo = self._biblioteca.emprestar(codigo, matricula)
+        print(f"Empréstimo realizado. Devolver até {emprestimo.data_prevista}.")
+
+    def _devolver(self) -> None:
+        codigo = self._ler_texto("Código do item").upper()
+        data = self._ler_data_opcional("Data da devolução")
+        multa = self._biblioteca.devolver(codigo, data)
+        print(f"Devolução registrada. Multa: R$ {multa:.2f}")
+
+    def _listar_emprestimos(self) -> None:
+        ativos = self._biblioteca.emprestimos_ativos()
+        if not ativos:
+            print("Nenhum empréstimo ativo.")
+        for emprestimo in ativos:
+            print(f"  {emprestimo}")
+
+    def _demonstracao(self) -> None:
+        print()
+        Aplicacao().executar()
+
+    # --- laço principal -----------------------------------------------------
+    def executar(self) -> None:
+        print(f"=== {self._biblioteca.nome} ===")
+        try:
+            while True:
+                self._exibir_menu()
+                opcao = input("Escolha uma opção: ").strip()
+                if opcao == "0":
+                    print("Até logo!")
+                    return
+                if opcao not in self._acoes:
+                    print("Opção inválida.")
+                    continue
+                try:
+                    self._acoes[opcao][1]()
+                except BibliotecaError as erro:
+                    print(f"Erro: {erro}")
+        except (EOFError, KeyboardInterrupt):
+            print("\nEncerrado.")
+
+
 if __name__ == "__main__":
-    Aplicacao().executar()
+    Menu().executar()

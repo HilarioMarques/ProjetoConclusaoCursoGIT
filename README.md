@@ -8,7 +8,7 @@ Sistema simples de gerenciamento de biblioteca, feito **apenas com Programação
 - Cadastra usuários (alunos e professores).
 - Realiza empréstimos e devoluções.
 - Calcula multa por atraso, com valor e prazo diferentes para cada tipo de item.
-- Impede empréstimos inválidos: item já emprestado, item ou usuário inexistente e limite de empréstimos excedido.
+- Impede operações inválidas: item já emprestado, item ou usuário inexistente, limite de empréstimos excedido e cadastro duplicado.
 
 ## Como executar
 
@@ -16,7 +16,23 @@ Sistema simples de gerenciamento de biblioteca, feito **apenas com Programação
 python sistema_biblioteca.py
 ```
 
-O programa roda uma demonstração que mostra empréstimos válidos, erros de negócio e o cálculo de multa.
+O programa abre um **menu interativo no terminal**. O usuário digita o número da operação e responde às perguntas na tela:
+
+| Opção | Operação |
+|---|---|
+| 1 | Listar acervo |
+| 2 | Cadastrar item (livro, revista ou DVD) |
+| 3 | Cadastrar usuário (aluno ou professor) |
+| 4 | Listar usuários e quantos empréstimos cada um tem |
+| 5 | Emprestar item |
+| 6 | Devolver item (aceita uma data de devolução para simular atraso e multa) |
+| 7 | Listar empréstimos ativos |
+| 8 | Executar uma demonstração automática |
+| 0 | Sair |
+
+O sistema já inicia com 4 itens (`L001`, `L002`, `R001`, `D001`) e 2 usuários (`2024001` e `P001`) para facilitar o teste. Códigos e matrículas não diferenciam maiúsculas de minúsculas.
+
+Dica: para testar a multa, empreste um item e, na devolução, informe uma data posterior ao prazo, por exemplo `2026-12-30`.
 
 ## Estrutura das classes
 
@@ -28,16 +44,9 @@ O programa roda uma demonstração que mostra empréstimos válidos, erros de ne
 | `Aluno`, `Professor` | Usuários com limites diferentes (3 e 5 empréstimos) |
 | `Emprestimo` | Liga um item a um usuário e calcula a multa |
 | `Biblioteca` | Coordena acervo, usuários e empréstimos |
-| `Aplicacao` | Executa a demonstração |
+| `Menu` | Interface interativa de terminal |
+| `Aplicacao` | Executa a demonstração automática (opção 8 do menu) |
 | `BibliotecaError` e derivadas | Exceções do domínio |
-
-## Conceitos de POO aplicados
-
-- **Abstração:** `Item` define o que todo item deve ter (`prazo_dias`, `multa_diaria`, `descricao`) sem implementar os detalhes.
-- **Encapsulamento:** atributos privados (`_disponivel`, `_emprestimos_ativos`) acessados por propriedades e métodos.
-- **Herança:** `Livro`, `Revista` e `DVD` herdam de `Item`; `Aluno` e `Professor` herdam de `Usuario`.
-- **Polimorfismo:** `Biblioteca` e `Emprestimo` tratam qualquer `Item` do mesmo jeito, mas cada tipo responde com seu próprio prazo e multa.
-- **Tratamento de exceções:** erros de regra de negócio têm classes próprias.
 
 ## Regras de empréstimo
 
