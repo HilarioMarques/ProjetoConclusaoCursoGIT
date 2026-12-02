@@ -180,6 +180,10 @@ class Professor(Usuario):
     LIMITE_EMPRESTIMOS = 5
 
 
+class Visitante(Usuario):
+    LIMITE_EMPRESTIMOS = 1
+
+
 # ---------------------------------------------------------------------------
 # Empréstimo
 # ---------------------------------------------------------------------------
@@ -433,15 +437,21 @@ class Menu:
             item = DVD(codigo, titulo, self._ler_inteiro("Duração (min)"))
         self._biblioteca.cadastrar_item(item)
         print(f"Item cadastrado: {item}")
-
     def _cadastrar_usuario(self) -> None:
-        tipo = self._ler_texto("Tipo (1-Aluno, 2-Professor)")
-        if tipo not in ("1", "2"):
+        tipo = self._ler_texto("Tipo (1-Aluno, 2-Professor, 3-Visitante)")
+        if tipo not in ("1", "2", "3"):
             print("Tipo inválido.")
             return
         matricula = self._ler_texto("Matrícula").upper()
         nome = self._ler_texto("Nome")
-        usuario = Aluno(matricula, nome) if tipo == "1" else Professor(matricula, nome)
+
+        if tipo == "1":
+            usuario = Aluno(matricula, nome)
+        elif tipo == "2":
+            usuario = Professor(matricula, nome)
+        else:
+            usuario = Visitante(matricula, nome)
+
         self._biblioteca.cadastrar_usuario(usuario)
         print(f"Usuário cadastrado: {usuario}")
 
@@ -449,6 +459,7 @@ class Menu:
         usuarios = self._biblioteca.usuarios()
         if not usuarios:
             print("Nenhum usuário cadastrado.")
+
         for usuario in usuarios:
             ativos = len(usuario.emprestimos_ativos)
             print(f"  {usuario} - {ativos}/{usuario.LIMITE_EMPRESTIMOS} empréstimos")
