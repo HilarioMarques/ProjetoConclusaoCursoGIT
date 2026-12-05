@@ -60,3 +60,15 @@ Dica: para testar a multa, empreste um item e, na devolução, informe uma data 
 |---|---|
 | Aluno | 3 |
 | Professor | 5 |
+
+## Contribuidores
+
+Projeto final do curso de Git e GitHub. Cada pessoa abaixo fez uma alteração por Pull Request.
+
+| Nome | Contribuição |
+|---|---|
+| Suelen | Seção "Contribuidores" no README |
+| Cauã | Nova classe `Jornal` no acervo |
+| Matheus | Novo tipo de usuário `Visitante` |
+| Jeferson | Dias restantes na listagem de empréstimos |
+| Cleberson | Busca de itens por título no menu |
