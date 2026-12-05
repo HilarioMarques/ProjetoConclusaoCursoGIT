@@ -377,6 +377,7 @@ class Menu:
             "6": ("Devolver item", self._devolver),
             "7": ("Empréstimos ativos", self._listar_emprestimos),
             "8": ("Executar demonstração automática", self._demonstracao),
+            "9": ("Buscar item por título", self._buscar_por_titulo),
         }
         self._popular_dados()
 
@@ -491,6 +492,16 @@ class Menu:
             print("Nenhum empréstimo ativo.")
         for emprestimo in ativos:
             print(f"  {emprestimo}")
+
+    def _buscar_por_titulo(self) -> None: 
+         termo = self._ler_texto("Título (ou parte dele)").lower()  
+         encontrou = False  
+         for item in self._biblioteca.itens():
+              if termo in item.titulo.lower():
+                  print(f" {item}")
+                  encontrou = True
+         if not encontrou:
+             print("Nenhum item encontrado.") 
 
     def _demonstracao(self) -> None:
         print()
