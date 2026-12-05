@@ -131,6 +131,22 @@ class DVD(Item):
     def descricao(self) -> str:
         return f"DVD: {self._titulo} ({self._duracao_min} min)"
 
+class Jornal(Item):
+    def __init__(self, codigo: str, titulo: str, data_edicao: str):
+        super().__init__(codigo, titulo)
+        self._data_edicao = data_edicao
+
+    @property
+    def prazo_dias(self) -> int:
+        return 2
+
+    @property
+    def multa_diaria(self) -> float:
+        return 2.00
+
+    def descricao(self) -> str:
+        return f"Jornal: {self._titulo}, edição de {self._data_edicao}"
+
 
 # ---------------------------------------------------------------------------
 # Usuários (herança + polimorfismo no limite de empréstimos)
@@ -170,6 +186,7 @@ class Usuario:
 
     def __str__(self) -> str:
         return f"{self.__class__.__name__} {self._nome} ({self._matricula})"
+
 
 
 class Aluno(Usuario):
@@ -390,6 +407,7 @@ class Menu:
         b.cadastrar_item(DVD("D001", "Matrix", 136))
         b.cadastrar_usuario(Aluno("2024001", "Ana"))
         b.cadastrar_usuario(Professor("P001", "Carlos"))
+        b.cadastrar_item(Jornal("J001", "Jornal da Cidade", "2026-11-29"))
 
     def _exibir_menu(self) -> None:
         print("\n--- MENU ---")
